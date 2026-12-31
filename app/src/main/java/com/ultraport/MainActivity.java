@@ -30,9 +30,10 @@ public class MainActivity extends Activity {
 
     private void choose(int i) {
         selected = i;
-        if (i == 0) info("JOGAR", "A integração com o GameHub será adicionada na próxima etapa. O jogo será iniciado pelo ambiente instalado no seu celular.");
-        else if (i == 1) { page = 1; screen.invalidate(); }
-        else if (i == 2) info("CRÉDITOS", "Créditos do projeto serão adicionados aqui futuramente.");
+        if (i == 0) info("JOGAR", "O jogo será iniciado pelo ambiente instalado no seu celular.");
+        else if (i == 1) info("CARREGAR JOGO", "O carregamento será feito pelo próprio jogo (EXE).");
+        else if (i == 2) { page = 1; screen.invalidate(); }
+        else if (i == 3) info("CRÉDITOS", "Créditos do projeto serão adicionados aqui futuramente.");
         else new AlertDialog.Builder(this).setTitle("SAIR").setMessage("Deseja fechar o RE4 Official?")
             .setNegativeButton("CANCELAR", null).setPositiveButton("SAIR", (d,w) -> finish()).show();
     }
@@ -41,8 +42,10 @@ public class MainActivity extends Activity {
         Paint p = new Paint(3);
         float sx, sy, scale, ox, oy;
         RectF[] hit = new RectF[8];
-        String[] menu = {"JOGAR", "CONFIGURAÇÕES", "CRÉDITOS", "SAIR"};
+        String[] menu = {"JOGAR", "CARREGAR JOGO", "CONFIGURAÇÕES", "CRÉDITOS", "SAIR"};
         String[] tabs = {"ÁUDIO", "TELA", "IDIOMA"};
+        Bitmap background;
+        { try { background = BitmapFactory.decodeStream(getAssets().open("re4_background.webp")); } catch (Exception ignored) { background = null; } }
         Screen() { super(MainActivity.this); setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
         void color(int c) { p.setColor(c); p.setShader(null); p.setStyle(Paint.Style.FILL); }
         void text(Canvas c,String s,float x,float y,float size,int col,boolean bold) {
@@ -62,42 +65,20 @@ public class MainActivity extends Activity {
             c.restore();
         }
         void drawBackdrop(Canvas c) {
-            p.setShader(new LinearGradient(0,0,960,540,new int[]{0xff080b10,0xff24201d,0xff090a0c},null,Shader.TileMode.CLAMP));
-            c.drawRect(0,0,960,540,p); p.setShader(null);
-            // distant cold light and warm atmosphere
-            p.setShader(new RadialGradient(760,220,370,new int[]{0x665d4934,0x22231c18,0x00000000},null,Shader.TileMode.CLAMP));
-            c.drawRect(0,0,960,540,p); p.setShader(null);
-            // subtle vertical wall / cinematic texture
-            color(0x223f454a);
-            for(int x=430;x<960;x+=74) c.drawRect(x,0,x+1,540,p);
-            // Leon-inspired silhouette on the right, integrated into the background
-            Path coat=new Path();
-            coat.moveTo(555,540); coat.cubicTo(560,430,590,360,650,330);
-            coat.cubicTo(700,300,810,300,880,355); coat.cubicTo(925,395,940,470,960,540); coat.close();
-            p.setShader(new LinearGradient(610,320,910,540,new int[]{0xff24272a,0xff101316,0xff050608},null,Shader.TileMode.CLAMP));
-            c.drawPath(coat,p); p.setShader(null);
-            // neck and face profile
-            color(0xffb18b70); c.drawRoundRect(720,245,790,365,28,28,p);
-            Path face=new Path(); face.moveTo(700,95); face.cubicTo(730,50,820,60,844,125);
-            face.cubicTo(860,170,840,230,805,270); face.cubicTo(785,295,750,280,730,250);
-            face.cubicTo(700,215,685,150,700,95); face.close();
-            p.setShader(new LinearGradient(700,90,850,280,new int[]{0xffd0ad8c,0xff9b725c,0xff60473d},null,Shader.TileMode.CLAMP));
-            c.drawPath(face,p); p.setShader(null);
-            // hair swept over forehead
-            Path hair=new Path(); hair.moveTo(682,180); hair.cubicTo(665,70,730,25,805,48);
-            hair.cubicTo(875,55,882,125,842,168); hair.cubicTo(825,135,800,117,774,110);
-            hair.cubicTo(750,155,720,190,682,205); hair.close();
-            p.setShader(new LinearGradient(680,45,850,205,new int[]{0xffb99a70,0xff4b4037,0xff17191c},null,Shader.TileMode.CLAMP));
-            c.drawPath(hair,p); p.setShader(null);
-            // jacket collar and shoulder seams
-            Path collar=new Path(); collar.moveTo(675,300); collar.lineTo(735,275); collar.lineTo(785,350);
-            collar.lineTo(745,420); collar.close(); color(0xff37383a); c.drawPath(collar,p);
-            color(0xff55504a); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3);
-            c.drawLine(735,300,790,410,p); p.setStyle(Paint.Style.FILL);
-            // vignette
-            p.setShader(new LinearGradient(0,0,540,0,new int[]{0xf0000000,0x99000000,0x00000000},null,Shader.TileMode.CLAMP));
-            c.drawRect(0,0,960,540,p); p.setShader(null);
-            p.setShader(new LinearGradient(0,0,0,540,0x66000000,0x00000000,Shader.TileMode.CLAMP));
+            if (background != null) {
+                float scale = Math.max(960f / background.getWidth(), 540f / background.getHeight());
+                float dw = background.getWidth() * scale, dh = background.getHeight() * scale;
+                Rect src = new Rect(0, 0, background.getWidth(), background.getHeight());
+                RectF dst = new RectF((960f-dw)/2f, (540f-dh)/2f, (960f+dw)/2f, (540f+dh)/2f);
+                color(Color.WHITE);
+                c.drawBitmap(background, src, dst, p);
+            } else {
+                p.setShader(new LinearGradient(0,0,960,540,new int[]{0xff080b10,0xff24201d,0xff090a0c},null,Shader.TileMode.CLAMP));
+                c.drawRect(0,0,960,540,p); p.setShader(null);
+            }
+            p.setShader(new LinearGradient(0,0,500,0,0xc9000000,0x33000000,Shader.TileMode.CLAMP));
+            c.drawRect(0,0,500,540,p); p.setShader(null);
+            p.setShader(new LinearGradient(0,0,0,540,0x55000000,0x00000000,Shader.TileMode.CLAMP));
             c.drawRect(0,0,960,540,p); p.setShader(null);
         }
         void drawHome(Canvas c) {
@@ -110,7 +91,7 @@ public class MainActivity extends Activity {
             text(c,"R E M A K E",48,130,12,0xffaaa59b,false);
             color(0xff8d2629); c.drawRect(45,151,354,153,p);
             for(int i=0;i<menu.length;i++) {
-                float y=205+i*58;
+                float y=205+i*39;
                 hit[i]=new RectF(38,y-30,420,y+15);
                 if(i==selected) {
                     p.setShader(new LinearGradient(38,y-28,420,y+15,0x99d7d3cb,0x00ffffff,Shader.TileMode.CLAMP));
@@ -119,9 +100,15 @@ public class MainActivity extends Activity {
                     text(c,menu[i],62,y,23,0xffffffff,true);
                 } else text(c,menu[i],62,y,21,0xffc3c0b8,true);
             }
-            text(c,"▲  ▼  SELECIONAR     ENTER  CONFIRMAR",45,492,11,0xffaaa69d,false);
-            text(c,"RE4 OFFICIAL  •  FAN PROJECT",45,520,10,0xffa78d67,true);
-            text(c,"RESIDENT EVIL 4",700,510,12,0x88ffffff,true);
+            // Painel de capítulo inspirado na tela de referência
+            round(c,45,390,230,480,2,0x66333333);
+            color(0xff777777); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1);
+            c.drawRect(45,390,230,480,p); p.setStyle(Paint.Style.FILL);
+            text(c,"CAPÍTULO 1",248,412,17,0xffe3e0d9,true);
+            text(c,"Início do pesadelo",248,438,13,0xffc4c0b8,false);
+            text(c,"Tempo de jogo: 00:00:00",248,466,12,0xffc4c0b8,false);
+            text(c,"Dificuldade: Normal",248,488,12,0xffc4c0b8,false);
+            text(c,"ⓧ  Confirmar     ◯  Voltar     ☰  Opções",370,520,12,0xffc5c0b8,false);
         }
         void drawSettings(Canvas c) {
             p.setShader(new LinearGradient(0,0,960,0,0xf0000000,0x55000000,Shader.TileMode.CLAMP));
