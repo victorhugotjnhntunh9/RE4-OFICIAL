@@ -41,6 +41,11 @@ jobs:
           "$TOOLS/d8" --lib "$SDK" --output build/dex $(find build/classes -name '*.class')
           "$TOOLS/aapt2" link -o build/RE4-unsigned.apk -I "$SDK" --manifest app/src/main/AndroidManifest.xml --min-sdk-version 23 --target-sdk-version 34
           cp build/RE4-unsigned.apk build/RE4-with-dex.apk
+          if [ -d app/src/main/assets ]; then
+            mkdir -p build/apk-assets/assets
+            cp -a app/src/main/assets/. build/apk-assets/assets/
+            (cd build/apk-assets && zip -q -r ../RE4-with-dex.apk assets)
+          fi
           (cd build/dex && zip -q -u ../RE4-with-dex.apk classes.dex)
           "$TOOLS/zipalign" -f 4 build/RE4-with-dex.apk build/RE4-aligned.apk
           keytool -genkeypair -keystore build/re4-ci.keystore -alias re4 -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=RE4 Official CI"
