@@ -82,33 +82,12 @@ public class MainActivity extends Activity {
             c.drawRect(0,0,960,540,p); p.setShader(null);
         }
         void drawHome(Canvas c) {
-            // left translucent menu plate
-            p.setShader(new LinearGradient(0,0,440,0,0xdd050608,0x55050608,Shader.TileMode.CLAMP));
-            c.drawRect(0,0,470,540,p); p.setShader(null);
-            text(c,"RESIDENT",44,105,43,0xffe7e4dc,true);
-            text(c,"EVIL",213,105,43,0xffa92c2e,true);
-            text(c,"4",310,105,48,0xffe7e4dc,true);
-            text(c,"R E M A K E",48,130,12,0xffaaa59b,false);
-            color(0xff8d2629); c.drawRect(45,151,354,153,p);
-            for(int i=0;i<menu.length;i++) {
-                float y=205+i*39;
-                hit[i]=new RectF(38,y-30,420,y+15);
-                if(i==selected) {
-                    p.setShader(new LinearGradient(38,y-28,420,y+15,0x99d7d3cb,0x00ffffff,Shader.TileMode.CLAMP));
-                    c.drawRoundRect(hit[i],2,2,p); p.setShader(null);
-                    color(0xffb52b2d); c.drawRect(39,y-28,43,y+14,p);
-                    text(c,menu[i],62,y,23,0xffffffff,true);
-                } else text(c,menu[i],62,y,21,0xffc3c0b8,true);
+            // A arte enviada já contém logo, menu e painel do capítulo.
+            // Mantemos a imagem intacta e criamos apenas áreas de toque invisíveis.
+            float[] tops = {174f, 209f, 232f, 256f, 280f};
+            for (int i=0; i<menu.length; i++) {
+                hit[i] = new RectF(42f, tops[i], 390f, tops[i]+29f);
             }
-            // Painel de capítulo inspirado na tela de referência
-            round(c,45,390,230,480,2,0x66333333);
-            color(0xff777777); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1);
-            c.drawRect(45,390,230,480,p); p.setStyle(Paint.Style.FILL);
-            text(c,"CAPÍTULO 1",248,412,17,0xffe3e0d9,true);
-            text(c,"Início do pesadelo",248,438,13,0xffc4c0b8,false);
-            text(c,"Tempo de jogo: 00:00:00",248,466,12,0xffc4c0b8,false);
-            text(c,"Dificuldade: Normal",248,488,12,0xffc4c0b8,false);
-            text(c,"ⓧ  Confirmar     ◯  Voltar     ☰  Opções",370,520,12,0xffc5c0b8,false);
         }
         void drawSettings(Canvas c) {
             p.setShader(new LinearGradient(0,0,960,0,0xf0000000,0x55000000,Shader.TileMode.CLAMP));
@@ -132,7 +111,7 @@ public class MainActivity extends Activity {
             if(e.getAction()!=MotionEvent.ACTION_UP) return true;
             float x=e.getX()*960f/getWidth(), y=e.getY()*540f/getHeight();
             if(page==0) {
-                for(int i=0;i<4;i++) if(hit[i]!=null&&hit[i].contains(x,y)){selected=i; invalidate(); choose(i); return true;}
+                for(int i=0;i<5;i++) if(hit[i]!=null&&hit[i].contains(x,y)){selected=i; invalidate(); choose(i); return true;}
             } else {
                 if(hit[4]!=null&&hit[4].contains(x,y)){page=0;selected=1;invalidate();return true;}
                 for(int i=0;i<4;i++) if(hit[i]!=null&&hit[i].contains(x,y)){selected=i;if(i==0)music=!music;if(i==1)effects=!effects;invalidate();return true;}
